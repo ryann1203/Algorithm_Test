@@ -1,75 +1,51 @@
-from collections import deque
-
-def dfs(arr, i, ans, deq, picks2):
-    while arr:
-        cost = 1
-        now = arr.popleft()
-    
-        if now == "diamond":
-            if i == 1:
-                cost = 5
-            elif i == 2:
-                cost = 25
-        
-            ans += cost
-        
-        elif now == "iron":
-            if i == 2:
-                cost = 5
-        
-            ans += cost
-                
-        elif now == "stone":
-            ans += cost
-    
-    arr = deque()
-    now_min = 1000000
-    
-    if not deq or not sum(picks2):
-        return ans
-    
-    for i in range(5):
-        if deq:
-            arr.append(deq.popleft()) # 이번 턴에서 따져볼 5개의 원소
-    
-    # 첫 턴에서 dfs를 호출해보기.
-    for i in range(3):
-        if picks2[i]: # 곡괭이 남아있으면 그걸로 dfs 호출해보기.
-            next_picks = picks2.copy()
-            next_picks[i] -= 1
-        
-            new_ans = dfs(arr.copy(), i, ans, deq.copy(), next_picks) # i번째 요소가 지금 곡괭이.
-            
-            # 지금 최댓값이랑 new_ans 중에 작은 애가 저장됨
-            now_min = min(now_min, new_ans)
-
-    return now_min        
-
 def solution(picks, minerals):
-    answer = 0
-    deq = deque(minerals)
-    picks2 = picks.copy()
-    # 5개씩 써야함.
     
-    now_min = 1000000
-    arr = deque()
+    costs = {
+        "diamond": (1, 5, 25),
+        "iron": (1, 1, 5),
+        "stone": (1, 1, 1)
+    }
+    
+    def dfs(index, tools):
+        # index = 다음에 캐기 시작할 광물의 위치
+        # tools = 현재 남아 있는 곡괭이 개수
+        # 반환값 = 여기서 끝까지 캐는 데 필요한 최소 피로도
+    
+        # index가 minerals 길이 넘어감(다 돎), 또는 tools가 다 0 -> 곡괭이 없음!
+        if index >= len(minerals) or sum(tools)==0:
+            return 0
         
-    for i in range(5):
-        if deq:
-            arr.append(deq.popleft()) # 이번 턴에서 따져볼 5개의 원소
-    
-    # 첫 턴에서 dfs를 호출해보기.
-    for i in range(3):
-        if picks2[i]: # 곡괭이 남아있으면 그걸로 dfs 호출해보기.
-            next_picks = picks2.copy()
-            next_picks[i] -= 1
-            
-            new_ans = dfs(arr.copy(), i, 0, deq.copy(), next_picks)
-            
-            # 지금 최댓값이랑 new_ans 중에 작은 애가 저장됨
-            now_min = min(now_min, new_ans)
+        min_cost = 1000000
+        
+        # 이번 곡괭이로 캘 최대 5개의 광물
+        # 남은 광물이 5개보다 적으면 남은 만큼만 가져옴
+        group = minerals[index: index + 5]
 
+        # 곡괭이 3개 돌기
+        for pick in range(3):
+            # 그 곡괭이 없으면 선택 불가
+            if tools[pick] == 0:
+                continue
             
-    return now_min
-
+            # 이번 턴에 tools에서 마이너스하는건 복사한 애로 해야함.
+            next_picks = tools.copy()
+            next_picks[pick] -= 1
+            
+            # 이번 구간의 광물을 하나씩 확인하며 피로도 누적
+            current_cost = 0
+            # 5개 묶음 돌면서 지금 상황의 cost값을 더함.
+            for mineral in group:
+                cost = costs[mineral][pick]
+                current_cost += cost
+            
+            # 다음 단계의 next_cost는 dfs 호출로 진행
+            next_cost = dfs(index + 5, next_picks)
+            
+            # dfs 다 끝나서 돌아왔을 때, 지금 min_cost 값과 비교. current_cost랑 dfs 다 끝나고 돌아온 애 합한 값과 비교
+            min_cost = min(min_cost, current_cost + next_cost)
+            
+        
+        return min_cost
     
+    return dfs(0, picks)
+
