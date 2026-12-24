@@ -1,28 +1,26 @@
 def solution(N, stages):
     answer = []
-    top = [0 for _ in range(N+1)]
-    prefix = [0 for _ in range(N+1)]
-    fraction = []
+    arr = []
+    # 각 단계에 몇 명이 있는가
+    count = [0 for _ in range(N+2)]
+    # reached는 stages의 길이 -> 사람들의 길이
+    reached = len(stages)
     
-    # 정확히 그 값 몇 개 있는지 세기
-    for i in range(N+1):
-        top[i] = stages.count(i+1)
-        
-    # 누적합 구하기
-    for i in range(len(top)):
-        prefix[i] = sum(top[i:N+1])
-        
-    for i in range(N):
-        # 만약 마지막 단계에 도달한 사람 없으면 0
-        if prefix[i] == 0:
-            fraction.append((0, i+1))
+    for s in stages:
+        # stages의 각 단계에 +1 해주기
+        count[s] += 1
+    
+    for i in range(1, N+1):
+        if reached <= 0: 
+            arr.append((0, i))
             continue
             
-        fraction.append((top[i]/prefix[i], i+1))
-
-    fraction.sort(key=lambda x: (-x[0], x[1]))
-
-    for f in fraction:
-        answer.append(f[1])
+        arr.append((count[i] / reached, i))
+        reached -= count[i]
+        
+    arr.sort(key = lambda x: (-x[0], x[1]))
     
+    for i in range(len(arr)):
+        answer.append(arr[i][1])
+
     return answer
