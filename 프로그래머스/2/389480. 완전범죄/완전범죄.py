@@ -11,11 +11,15 @@ def solution(info, n, m):
             
             # A가 훔치는 경우
             if i + a < n:
+                # 서로 다른 탐색 경로에서 A의 누적 흔적이 동일해질 수 있다.
+                # min을 통해 B도 최솟값으로 유지.
                 next_dp[i + a] = min(next_dp[i+a], dp[i])
             
             # B가 훔치는 경우
             if dp[i] + b < m:
+                # 이미 계산된 B의 최소 흔적과 비교해서 지금 새로 훔친게 더 적은지 비교한다.
                 next_dp[i] = min(next_dp[i], dp[i] + b)
+                
         dp = next_dp
         
     for i in range(n):
