@@ -21,7 +21,8 @@ def solution(info, n, m):
                 next_dp[i] = min(next_dp[i], dp[i] + b)
                 
         dp = next_dp
-        
+    
+    # A와 B 모두 잡히지 않으면서 A의 흔적이 최소가 되는 값
     for i in range(n):
         if dp[i] < m:
             return i
